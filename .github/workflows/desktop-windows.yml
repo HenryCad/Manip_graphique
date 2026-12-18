@@ -1,0 +1,39 @@
+name: Windows desktop
+
+on:
+  push:
+    branches:
+      - main
+      - 'vibe/desktop-windows-*'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test
+      - run: npm run dist:win
+      - name: Smoke test de l’application packagée
+        shell: pwsh
+        run: |
+          $process = Start-Process -FilePath "./release/win-unpacked/Clair.exe" -PassThru
+          Start-Sleep -Seconds 8
+          if ($process.HasExited) {
+            throw "L’application Clair s’est fermée pendant le smoke test."
+          }
+          Stop-Process -Id $process.Id
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Clair-Windows-x64
+          path: release/*.exe
+          if-no-files-found: error
