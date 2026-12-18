@@ -9,6 +9,7 @@ interface PreviewProps {
   result: RasterImage | null;
   processing: boolean;
   scale: ScaleFactor;
+  automatic: boolean;
 }
 
 interface ImageCanvasProps {
@@ -40,7 +41,7 @@ function ImageCanvas({ image, label, className = '' }: ImageCanvasProps) {
   return <canvas ref={canvasRef} className={className} role="img" aria-label={label} />;
 }
 
-export function Preview({ source, result, processing, scale }: PreviewProps) {
+export function Preview({ source, result, processing, scale, automatic }: PreviewProps) {
   const [mode, setMode] = useState<PreviewMode>('result');
   const [compare, setCompare] = useState(50);
 
@@ -82,7 +83,7 @@ export function Preview({ source, result, processing, scale }: PreviewProps) {
             Comparer
           </button>
         </div>
-        <span className="preview-scale">{scale}×</span>
+        <span className="preview-scale">{automatic ? `Auto · ${scale}×` : `${scale}×`}</span>
       </div>
 
       <div className="preview-stage">

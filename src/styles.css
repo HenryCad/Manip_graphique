@@ -656,8 +656,8 @@ input:focus-visible {
 .scale-options {
   margin-top: 20px;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
 }
 
 .scale-options button {
@@ -688,6 +688,12 @@ input:focus-visible {
   margin-bottom: 4px;
   font-size: 19px;
   letter-spacing: -0.04em;
+}
+
+.scale-options strong.auto-label {
+  font-size: 14px;
+  line-height: 23px;
+  letter-spacing: -0.02em;
 }
 
 .scale-options span {
@@ -722,6 +728,17 @@ input:focus-visible {
   color: var(--ink);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 11px;
+}
+
+.auto-scale-note {
+  margin: 10px 0 0;
+  color: var(--green);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.auto-scale-note.is-limit {
+  color: #8a5a22;
 }
 
 .inline-error {

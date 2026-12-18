@@ -9,12 +9,13 @@ import {
   formatBytes,
   resizeImage,
 } from './lib/imageIO';
-import { validateDimensions } from './lib/imageProcessing';
+import { getAutomaticScale, validateDimensions } from './lib/imageProcessing';
 import type {
   BackgroundSettings,
   BackgroundWorkerResponse,
   RasterImage,
   ScaleFactor,
+  ScaleMode,
   SourceImage,
 } from './types';
 
@@ -25,7 +26,8 @@ const DEFAULT_BACKGROUND: BackgroundSettings = {
   preserveColors: true,
 };
 
-const SCALE_OPTIONS: { value: ScaleFactor; label: string }[] = [
+const SCALE_OPTIONS: { value: ScaleMode; label: string }[] = [
+  { value: 'auto', label: 'Automatique' },
   { value: 1, label: 'Original' },
   { value: 2, label: 'Recommandé' },
   { value: 4, label: 'Maximum' },
@@ -38,7 +40,12 @@ function errorMessage(error: unknown): string {
 export default function App() {
   const [source, setSource] = useState<SourceImage | null>(null);
   const [settings, setSettings] = useState<BackgroundSettings>(DEFAULT_BACKGROUND);
-  const [scale, setScale] = useState<ScaleFactor>(2);
+  const [scaleMode, setScaleMode] = useState<ScaleMode>('auto');
+  const scale: ScaleFactor = scaleMode === 'auto'
+    ? source
+      ? getAutomaticScale(source.width, source.height)
+      : 2
+    : scaleMode;
   const [transparentImage, setTransparentImage] = useState<RasterImage | null>(null);
   const [result, setResult] = useState<RasterImage | null>(null);
   const [isReading, setIsReading] = useState(false);
@@ -67,7 +74,7 @@ export default function App() {
       setTransparentImage(null);
       setResult(null);
       setSettings(DEFAULT_BACKGROUND);
-      setScale(2);
+      setScaleMode('auto');
     } catch (fileError) {
       if (requestId === loadRequestRef.current) {
         setError(errorMessage(fileError));
@@ -201,7 +208,7 @@ export default function App() {
 
   function resetSettings() {
     setSettings(DEFAULT_BACKGROUND);
-    setScale(2);
+    setScaleMode('auto');
     setError(null);
     setNotice(null);
   }
@@ -324,8 +331,8 @@ export default function App() {
             <article>
               <span className="feature-number">02</span>
               <div>
-                <h2>Résolution 2× ou 4×</h2>
-                <p>Un agrandissement lissé, sans perte de transparence.</p>
+                <h2>Résolution automatique</h2>
+                <p>Le mode Auto choisit le meilleur facteur 2× ou 4× pour votre image.</p>
               </div>
             </article>
             <article>
@@ -437,11 +444,13 @@ export default function App() {
                     <button
                       key={option.value}
                       type="button"
-                      className={scale === option.value ? 'is-active' : ''}
-                      aria-pressed={scale === option.value}
-                      onClick={() => setScale(option.value)}
+                      className={scaleMode === option.value ? 'is-active' : ''}
+                      aria-pressed={scaleMode === option.value}
+                      onClick={() => setScaleMode(option.value)}
                     >
-                      <strong>{option.value}×</strong>
+                      <strong className={option.value === 'auto' ? 'auto-label' : ''}>
+                        {option.value === 'auto' ? 'Auto' : `${option.value}×`}
+                      </strong>
                       <span>{option.label}</span>
                     </button>
                   ))}
@@ -450,10 +459,19 @@ export default function App() {
                 <div className="output-summary">
                   <Icon name="expand" size={20} />
                   <div>
-                    <span>Dimensions de sortie</span>
+                    <span>
+                      {scaleMode === 'auto' ? `Dimensions de sortie · Auto ${scale}×` : 'Dimensions de sortie'}
+                    </span>
                     <strong>{source.width * scale} × {source.height * scale} px</strong>
                   </div>
                 </div>
+                {scaleMode === 'auto' && (
+                  <p className={`auto-scale-note${scale === 1 ? ' is-limit' : ''}`}>
+                    {scale === 1
+                      ? 'Limites atteintes : résolution originale conservée.'
+                      : `Facteur ${scale}× choisi automatiquement pour cette image.`}
+                  </p>
+                )}
                 {dimensionError && <p className="inline-error">{dimensionError}</p>}
               </section>
 
@@ -476,6 +494,7 @@ export default function App() {
               result={result}
               processing={isProcessing}
               scale={scale}
+              automatic={scaleMode === 'auto'}
             />
           </div>
         </main>

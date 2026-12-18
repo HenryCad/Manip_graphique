@@ -8,7 +8,8 @@ Application web pour transformer le fond blanc d’une image JPG ou PNG en trans
 - Suppression du fond blanc avec tolérance réglable pour absorber le bruit de compression.
 - Douceur des contours et préservation des couleurs pour limiter les halos blancs.
 - Aperçu de l’original, du résultat ou d’une comparaison interactive sur damier.
-- Agrandissement 2× ou 4× avec lissage haute qualité.
+- Agrandissement manuel 1×, 2× ou 4× avec lissage haute qualité.
+- Mode Auto qui choisit automatiquement le facteur 4× ou 2× le plus adapté aux dimensions et aux limites mémoire.
 - Export en PNG afin de conserver la transparence.
 - Interface responsive, utilisable au clavier et traitement dans un Web Worker.
 
@@ -36,7 +37,7 @@ npm run build
 1. L’image est décodée dans un canvas pour obtenir ses pixels RGBA.
 2. Un Web Worker calcule la transparence à partir de la distance de chaque pixel au blanc. La tolérance supprime les blancs proches et la douceur règle la progressivité de la transition.
 3. L’option de préservation des couleurs retire la contribution du blanc dans les pixels partiellement transparents.
-4. Le canvas de sortie applique l’agrandissement avec un lissage haute qualité.
+4. Le mode Auto choisit 4× si les limites le permettent, sinon 2×, sinon 1× pour conserver la résolution originale. Le canvas de sortie applique ensuite l’agrandissement avec un lissage haute qualité.
 5. Le résultat est encodé en PNG et téléchargé localement.
 
 ## Limites

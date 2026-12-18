@@ -41,6 +41,18 @@ export function validateDimensions(
   return null;
 }
 
+export function getAutomaticScale(width: number, height: number): ScaleFactor {
+  if (validateDimensions(width, height, 4) === null) {
+    return 4;
+  }
+
+  if (validateDimensions(width, height, 2) === null) {
+    return 2;
+  }
+
+  return 1;
+}
+
 export function removeWhiteBackground(
   image: RasterImage,
   settings: BackgroundSettings,

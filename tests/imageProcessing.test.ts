@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  getAutomaticScale,
   removeWhiteBackground,
   validateDimensions,
 } from '../src/lib/imageProcessing';
@@ -103,5 +104,25 @@ describe('validateDimensions', () => {
 
   it('refuse les dimensions invalides', () => {
     expect(validateDimensions(0, 100, 1)).toMatch(/invalides/);
+  });
+});
+
+describe('getAutomaticScale', () => {
+  it('choisit 4× pour une petite image', () => {
+    expect(getAutomaticScale(800, 600)).toBe(4);
+  });
+
+  it('accepte la limite exacte de 24 mégapixels avec 4×', () => {
+    expect(getAutomaticScale(1500, 1000)).toBe(4);
+  });
+
+  it('retombe sur 2× lorsque 4× dépasse la mémoire disponible', () => {
+    expect(getAutomaticScale(2000, 1000)).toBe(2);
+    expect(getAutomaticScale(3000, 2000)).toBe(2);
+  });
+
+  it('conserve la résolution originale lorsque aucun agrandissement ne respecte les limites', () => {
+    expect(getAutomaticScale(4000, 3000)).toBe(1);
+    expect(getAutomaticScale(12000, 100)).toBe(1);
   });
 });

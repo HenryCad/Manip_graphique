@@ -1,4 +1,5 @@
 export type ScaleFactor = 1 | 2 | 4;
+export type ScaleMode = 'auto' | ScaleFactor;
 
 export interface RasterImage {
   data: Uint8ClampedArray;
